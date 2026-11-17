@@ -1,0 +1,25 @@
+# Write ownership: <path><TAB><owner>, one rule per line. A path ending in / owns
+# everything below it; an exact path wins, else the longest directory prefix.
+# `main` is the session Getty talks to. Look up: ack-team owner -- <file>...
+
+# the build and what it exposes
+alienfile	alien-sqlite-vec-worker
+cpanfile	alien-sqlite-vec-worker
+lib/	alien-sqlite-vec-worker
+t/	alien-sqlite-vec-worker
+.github/	alien-sqlite-vec-worker
+.claude/skills/alien-sqlite-vec-core/	alien-sqlite-vec-worker
+
+# release
+Changes	alien-sqlite-vec-release-manager
+dist.ini	alien-sqlite-vec-release-manager
+
+# the team's files and prose docs
+OWNERS	main
+.claude/	main
+CLAUDE.md	main
+README.md	main
+LICENSE	main
+.gitignore	main
+.worktreeinclude	main
+.karr	main

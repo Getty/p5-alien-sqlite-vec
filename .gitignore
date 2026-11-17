@@ -22,8 +22,8 @@ _alien/
 .claude/projects/
 
 # karr materialized task view -- never commit
-tasks/
-config.yml
+/tasks/
+/config.yml
 
 # skilletor: committe Config + Ignore-Block
 !.claude/skilletor.json
