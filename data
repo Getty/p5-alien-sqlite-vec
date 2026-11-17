@@ -1,0 +1,15 @@
+---
+class: standard
+created: 2026-11-17T05:58:44Z
+id: 7
+priority: low
+status: backlog
+tags:
+- build
+- dzil
+title: 'dzil build warns: Wide character in print (Path::Tiny line 2181, <DATA> line
+  132)'
+updated: 2026-11-17T05:58:44Z
+---
+
+Found during the agent-team refresh (k6 session, 2026-11-17). `dzil build` and `dzil test` print "Wide character in print at .../Path/Tiny.pm line 2181, <DATA> line 132." right after "beginning to build". Reproduced on unchanged HEAD 243fac2 in a clean worktree, so it predates the refresh. Build and tests still pass. Find which plugin writes a non-encoded string from a DATA template (likely in [@Author::GETTY], then it is a card for p5-dist-zilla-pluginbundle-author-getty) - the release audit asks for a warning-free dzil build.
