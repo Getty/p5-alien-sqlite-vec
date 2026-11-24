@@ -45,7 +45,7 @@ A plan runs in this folder on this branch (`main` too: the yes to the team cover
 worktree, so the board stays here. Per task, `alien-sqlite-vec-worker` is told to skip the
 implementer prompt's commit step; the main agent reviews the uncommitted `git diff` and runs
 `dzil test`; then `alien-sqlite-vec-release-manager` commits. Never `general-purpose`:
-built-in agents get no briefing. Brainstorming and the plan stay with the main agent: they need the user.
+built-in agents get no preloaded skills. Brainstorming and the plan stay with the main agent: they need the user.
 
 ## Outside input
 
