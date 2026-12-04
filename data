@@ -1,0 +1,36 @@
+---
+claimed_at: 2026-12-04T11:44:21Z
+claimed_by: ct-1204
+class: standard
+completed: 2026-12-04T11:44:21Z
+created: 2026-12-04T09:04:01Z
+id: 8
+priority: high
+started: 2026-12-04T11:44:21Z
+status: done
+tags:
+- cpantesters
+- tests
+title: '0.001 CPAN Testers: the FAIL reports of Alien-sqlite_vec 0.001'
+updated: 2026-12-04T11:44:21Z
+---
+
+Alien-sqlite_vec 0.001 on CPAN Testers (2026-12-04): 4 FAIL, 159 PASS. The causes below are grouped by the first failing file and its first message; they are leads, not findings.
+
+Groups (count, first failing file :: first message; perl/OS):
+  4x t/load.t :: Failed test 'dynamic_libs returns at least one path' | Failed test 'library contains vec in name'
+     5.42.0/MSWin32(2), 5.42.2/MSWin32, 5.42.3/MSWin32
+
+Coordinator's reading: Windows (Strawberry, share build): dynamic_libs returns nothing, so the DLL is either not built, built under another name, or not found where Alien::Build looks. Read the build part of the reports.
+
+Done: every cause either fixed here (test red before, green after) or shown to be fixed on main already (name the commit) or a genuine platform limit (skip with reason, only there). Full suite green.
+
+2026-12-04 11:04 WIP: all 4 reports read. Build compiles fine on Strawberry (log: 'Compiling: gcc ... -o .../dynamic/libvec.xs.dll', no failure). Strawberry's $Config{dlext} is 'xs.dll'; FFI::CheckLib's MSWin32 pattern qr{^(?:lib)?(\w+?)(?:[_-]([0-9\-\._]+))?_*\.dll$}i rejects 'libvec.xs.dll' (the dot), so Alien::Base->dynamic_libs (find_lib lib=>'*' over dynamic/) returns nothing. Lead: the DLL is built, but under a name dynamic_libs cannot see.
+
+2026-12-04 11:08 WIP: cause confirmed and fixed in the alienfile: on MSWin32 the extension is now named libvec.$Config{so} (libvec.dll) instead of libvec.$Config{dlext} (libvec.xs.dll on Strawberry); Linux/BSD/darwin keep $Config{dlext}. Regression test t/windows-dll.t runs the build sub with $^O=MSWin32, dlext=xs.dll, so=dll (the reports' perl -V) and asks FFI::CheckLib under its MSWin32 rules: red before (libvec.xs.dll built, find_lib finds nothing, the reports' symptom), green after. t/header.t name checks now ask find_lib instead of testing libvec.$Config{dlext}, which would have asserted the old name on Windows. cpanfile: FFI::CheckLib as test requirement (both tests load it). Full suite pending (load).
+
+2026-12-04 11:17 Fixed in 8969269 (branch ct-1204): on MSWin32 the extension is built as dynamic/libvec.dll ($Config{so}); everywhere else libvec.$Config{dlext} as before. Cause shown on the reports: all 4 are Strawberry 5.42.x with dlext=xs.dll; the build log shows libvec.xs.dll compiled without error, and FFI::CheckLib's MSWin32 rule (since 0.29: (\w+?)...\.dll) skips it, so dynamic_libs returned nothing. Verified: t/windows-dll.t red before (build ok, find_lib found nothing, the reports' symptom), green after; dzil test green (6 files, 14 tests, PASS). prove -lr t/ offline: header.t and windows-dll.t pass; load.t and vec0.t cannot load without the share build in blib, same on main (not a defect of this change). No CPAN Testers PASS on Windows exists for 0.001 to compare.
+
+2026-12-04 11:18 Decision (mine): $Config{so} only on MSWin32, not everywhere: so is 'a' on AIX and 'dylib' vs dlext 'bundle' on darwin (darwin is untested here and passes on CPAN Testers), so dlext stays right outside Windows. The basename stays (lib)vec.* because load_extension without an entry point derives sqlite3_vec_init from it. Consumer (p5-sqlite-vecdb): Linux/BSD/darwin path unchanged; on Windows dynamic_libs now returns .../dynamic/libvec.dll instead of nothing, which the twin uses as is: no card on the twin's board needed. Not verifiable here: real Windows (coordinator's Windows smoker), and darwin running t/windows-dll.t, which compiles the stub with -shared under the faked MSWin32 $^O.
+
+2026-12-04 11:18 Also found: (1) cygwin/msys would hit the same: FFI::CheckLib wants cyg*.dll / msys-*.dll there, libvec.dll is not found, and cygvec.dll would break SQLite's entry-point guess (sqlite3_cygvec_init); no cygwin/msys report for 0.001, not fixed. (2) .claude/rules/alien-sqlite-vec-rules.md ('$Config{cc}/$Config{dlext}, never gcc/so') and .claude/agents/alien-sqlite-vec-release-manager.md ('dynamic/libvec.$dlext output intact') do not name the MSWin32 exception ($Config{so}); main's lane, not edited.
