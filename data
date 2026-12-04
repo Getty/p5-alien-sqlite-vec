@@ -1,0 +1,18 @@
+---
+class: standard
+created: 2026-12-04T11:44:42Z
+id: 10
+priority: medium
+status: backlog
+tags:
+- tooling
+- docs
+title: Rules and release-manager do not name the MSWin32 $Config{so} exception
+updated: 2026-12-04T11:44:42Z
+---
+
+On MSWin32 the alienfile names the extension with $Config{so} (libvec.dll), everywhere else with $Config{dlext}. The core skill says so. .claude/rules/alien-sqlite-vec-rules.md still says "$Config{cc}/$Config{dlext}, never gcc/so", and .claude/agents/alien-sqlite-vec-release-manager.md checks for "dynamic/libvec.$dlext output intact".
+
+A worker who follows the rule would revert the Windows fix, and the release audit would flag it as a deviation.
+
+Done when both files state the exception the way the core skill does.
