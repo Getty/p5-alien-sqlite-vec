@@ -13,7 +13,9 @@ share {
     require File::Path;
 
     my $cc    = $Config::Config{cc};
-    my $dlext = $Config::Config{dlext};
+    # dlext names Perl's XS modules; Strawberry Perl's is 'xs.dll', a name
+    # FFI::CheckLib, and with it dynamic_libs, does not take for a DLL
+    my $dlext = $^O eq 'MSWin32' ? $Config::Config{so} : $Config::Config{dlext};
     my $shared_flag = $^O eq 'darwin' ? '-dynamiclib' : '-shared';
 
     # Find sqlite3ext.h — bundled by DBD::SQLite in its share dir (declared

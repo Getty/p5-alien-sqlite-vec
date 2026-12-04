@@ -67,6 +67,11 @@ cc -O2 -fPIC <-shared|-dynamiclib> -I<sqlite3ext.h dir> sqlite-vec.c -o <stage>/
 - `-shared` on most platforms, **`-dynamiclib` on darwin** (`$^O eq 'darwin'`).
 - `$Config{cc}` and `$Config{dlext}` come from the running perl — do not hardcode `gcc`
   or `so`; the extension filename is `libvec.$dlext` so it matches the platform loader.
+- **On MSWin32 `<dlext>` is `$Config{so}` (`dll`)**: Strawberry Perl's `dlext` is
+  `xs.dll`, its name for XS modules, and FFI::CheckLib's Windows rule
+  (`(\w+?)…\.dll`) skips `libvec.xs.dll`, so `dynamic_libs` would return nothing.
+  `(lib)vec.*` must stay the basename: `load_extension` without an entry point derives
+  `sqlite3_vec_init` from it.
 - `-fPIC` is load-bearing: the object is a position-independent shared module SQLite maps
   at runtime.
 
@@ -104,12 +109,16 @@ alienfile. Do not add methods here.
   is created, and a `MATCH … AND k = 1` KNN query returns the nearest row. Skips itself
   without DBI/DBD::SQLite.
 - `t/header.t` — drives the alienfile's build sub against a stub `sqlite-vec.c`, no
-  download. With DBD::SQLite's share header it must emit `dynamic/libvec.<dlext>` and
-  set `ffi_name` to `vec` (skips without that header); with DBD::SQLite hidden and the
+  download. With DBD::SQLite's share header it must emit one library into `dynamic/`
+  that FFI::CheckLib finds there (as `dynamic_libs` does) and set `ffi_name` to `vec`
+  (skips without that header); with DBD::SQLite hidden and the
   system dirs patched away it must die naming `sqlite3ext.h` and DBD::SQLite, before
   any compile. It patches the alienfile's *text* — the literal
   `'/usr/include', '/usr/local/include'` — and runs the first `build` hook, so rewording
   that list or splitting the build sub breaks this test, not the build.
+- `t/windows-dll.t` — the same build hook as a Strawberry Perl runs it (`$^O` MSWin32,
+  `dlext` `xs.dll`, `so` `dll`), checked with FFI::CheckLib under its Windows rules
+  (`$FFI::CheckLib::os` set before it loads): exactly one library, basename `(lib)vec.*`.
 
 `load.t` and `vec0.t` are the reason the dist exists — a change that breaks either breaks
 `SQLite::VecDB`'s ability to load the extension. The check is `dzil test`: `Makefile.PL`

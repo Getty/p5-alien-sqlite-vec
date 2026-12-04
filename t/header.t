@@ -1,8 +1,8 @@
 #!/usr/bin/env perl
 use Test2::V0;
 use Alien::Build;
-use Config;
 use Cwd qw( getcwd );
+use FFI::CheckLib qw( find_lib );
 use File::Temp qw( tempdir );
 use File::Spec;
 
@@ -45,7 +45,8 @@ subtest 'header found via DBD::SQLite share dir' => sub {
 
   my ($ok, $err, $stage, $build) = run_build($alienfile);
   ok $ok, 'build sub succeeds' or diag $err;
-  ok -f "$stage/dynamic/libvec.$Config{dlext}", 'extension lands in dynamic/';
+  my @libs = find_lib( lib => '*', libpath => "$stage/dynamic", systempath => [] );
+  is scalar @libs, 1, 'extension lands in dynamic/, where dynamic_libs finds it';
   is $build->runtime_prop->{ffi_name}, 'vec', 'ffi_name is set';
 };
 
@@ -71,7 +72,8 @@ subtest 'header found nowhere' => sub {
   like $err, qr/sqlite3ext\.h/, 'diagnostic names the missing header';
   like $err, qr/DBD::SQLite/,   'diagnostic says how to provide it';
   unlike $err, qr/Compilation of sqlite-vec failed/, 'fails before the compile';
-  ok !-e "$stage/dynamic/libvec.$Config{dlext}", 'no extension was built';
+  is [ find_lib( lib => '*', libpath => "$stage/dynamic", systempath => [] ) ], [],
+    'no extension was built';
 };
 
 done_testing;

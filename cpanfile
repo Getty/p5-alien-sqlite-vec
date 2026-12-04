@@ -13,6 +13,7 @@ on build => sub {
 };
 
 on test => sub {
+    requires 'FFI::CheckLib';
     requires 'Test2::V0';
     requires 'Test::Alien';
 };
