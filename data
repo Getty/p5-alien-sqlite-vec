@@ -1,0 +1,18 @@
+---
+class: standard
+created: 2026-12-04T11:44:36Z
+id: 9
+priority: medium
+status: backlog
+tags:
+- windows
+- build
+title: 'cygwin and msys: dynamic_libs does not find the vec extension'
+updated: 2026-12-04T11:44:36Z
+---
+
+On cygwin and msys the share build names the extension the way Linux does, but FFI::CheckLib only takes cyg*.dll there (msys: msys-*.dll). So Alien::Base->dynamic_libs finds nothing, as it did on Strawberry Perl before the MSWin32 fix.
+
+There is a trap in renaming the file to cygvec.dll. load_extension without an entry point derives the init function from the file name, so SQLite would look for sqlite3_cygvec_init. The fix has to keep SQLite on sqlite3_vec_init, for example with an explicit entry point in the consumer or a separate name for the lookup.
+
+No cygwin or msys report exists yet for 0.001. Done when t/windows-dll.t (or a sibling test) covers cygwin and msys under the faked $^O and a name SQLite can load from.
